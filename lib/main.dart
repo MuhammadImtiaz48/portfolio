@@ -2462,7 +2462,7 @@ class _ProjectDetailModalState extends State<ProjectDetailModal>
                 ],
               ),
             );
-          }).toList(),
+          }),
           const SizedBox(height: 20),
           Text(
             'Technologies Used',
@@ -2584,7 +2584,7 @@ class ProjectVideoPlayer extends StatefulWidget {
 class _ProjectVideoPlayerState extends State<ProjectVideoPlayer> {
   VideoPlayerController? _controller;
   bool _isInitialized = false;
-  bool _isFullscreen = false;
+  final bool _isFullscreen = false;
 
   @override
   void initState() {
