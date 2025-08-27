@@ -1,9 +1,11 @@
-
-        import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'dart:math' as math;
 import 'dart:async';
 import 'dart:ui';
+import 'package:flutter/services.dart';
+import 'package:video_player/video_player.dart';
 import 'package:get/get.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 void main() {
   runApp(const PortfolioApp());
@@ -216,15 +218,11 @@ class PortfolioHomePage extends StatelessWidget {
       body: Stack(
         children: [
           // Animated Background - now properly observing particles
-          GetBuilder<PortfolioController>(
-            builder: (controller) {
-              return AnimatedBackground(
+          Obx(() => AnimatedBackground(
                 scrollOffset: controller.scrollOffset.value,
                 particles: controller.particles,
                 rotationAnimation: controller.rotationAnimation,
-              );
-            },
-          ),
+          )),
           
           CustomScrollView(
             controller: controller.scrollController,
@@ -235,9 +233,7 @@ class PortfolioHomePage extends StatelessWidget {
                 pinned: true,
                 backgroundColor: const Color(0xFF0A0E27).withOpacity(0.9),
                 flexibleSpace: FlexibleSpaceBar(
-                  title: GetBuilder<PortfolioController>(
-                    builder: (controller) {
-                      return AnimatedOpacity(
+                  title: Obx(() => AnimatedOpacity(
                         opacity: controller.scrollOffset.value > 100 ? 1.0 : 0.0,
                         duration: const Duration(milliseconds: 300),
                         child: Text(
@@ -247,9 +243,7 @@ class PortfolioHomePage extends StatelessWidget {
                             fontSize: isMobile ? 16 : 20,
                           ),
                         ),
-                      );
-                    },
-                  ),
+                  )),
                   background: Container(
                     decoration: BoxDecoration(
                       gradient: LinearGradient(
@@ -274,13 +268,13 @@ class PortfolioHomePage extends StatelessWidget {
                 actions: [
                   if (!isMobile)
                     ...List.generate(controller.navItems.length, (index) {
-                      return GetBuilder<PortfolioController>(
-                        builder: (controller) {
+                      return Obx(() {
                           final isSelected = controller.selectedNavIndex.value == index;
                           return TextButton(
                             onPressed: () => controller.selectNavItem(index),
                             child: AnimatedContainer(
                               duration: const Duration(milliseconds: 300),
+                              curve: Curves.easeOutCubic,
                               padding: EdgeInsets.symmetric(
                                 horizontal: isTablet ? 12 : 20,
                                 vertical: isTablet ? 8 : 10,
@@ -303,14 +297,11 @@ class PortfolioHomePage extends StatelessWidget {
                               ),
                             ),
                           );
-                        },
-                      );
+                      });
                     }),
                   
                   if (isMobile)
-                    GetBuilder<PortfolioController>(
-                      builder: (controller) {
-                        return IconButton(
+                    Obx(() => IconButton(
                           icon: AnimatedIcon(
                             icon: AnimatedIcons.menu_close,
                             progress: controller.isMenuOpen.value
@@ -318,9 +309,7 @@ class PortfolioHomePage extends StatelessWidget {
                                 : const AlwaysStoppedAnimation(0.0),
                           ),
                           onPressed: controller.toggleMenu,
-                        );
-                      },
-                    ),
+                    )),
                 ],
               ),
               
@@ -347,8 +336,7 @@ class PortfolioHomePage extends StatelessWidget {
           ),
           
           // Mobile Menu
-          GetBuilder<PortfolioController>(
-            builder: (controller) {
+          Obx(() {
               if (controller.isMenuOpen.value && isMobile) {
                 return MobileMenuOverlay(
                   navItems: controller.navItems,
@@ -357,8 +345,7 @@ class PortfolioHomePage extends StatelessWidget {
                 );
               }
               return const SizedBox.shrink();
-            },
-          ),
+          }),
         ],
       ),
     );
@@ -746,7 +733,7 @@ class HeroSection extends StatelessWidget {
                       ),
                     ),
                     
-                    // Right Content - 3D Avatar/Image
+                    // Right Content - 3D Avatar/Image (now video avatar)
                     if (!isMobile)
                       Expanded(
                         child: AnimatedBuilder(
@@ -778,17 +765,14 @@ class HeroSection extends StatelessWidget {
                                     ],
                                   ),
                                   child: Center(
-                                    child: Container(
-                                      width: isTablet ? 280 : 380,
-                                      height: isTablet ? 280 : 380,
-                                      decoration: const BoxDecoration(
-                                        shape: BoxShape.circle,
-                                        color: Color(0xFF0A0E27),
-                                      ),
-                                      child: Icon(
-                                        Icons.code,
-                                        size: isTablet ? 120 : 150,
-                                        color: const Color(0xFF6C63FF),
+                                    child: ClipOval(
+                                      child: SizedBox(
+                                        width: isTablet ? 280 : 380,
+                                        height: isTablet ? 280 : 380,
+                                        child: Image.asset(
+                                          'assets/images/profile_pic.jpg',
+                                          fit: BoxFit.cover,
+                                        ),
                                       ),
                                     ),
                                   ),
@@ -817,7 +801,7 @@ class AboutSection extends StatelessWidget {
     final isMobile = screenWidth < 600;
     final isTablet = screenWidth >= 600 && screenWidth < 1200;
 
-    return Obx(() => Container(
+    return Container(
       padding: EdgeInsets.symmetric(
         vertical: isMobile ? 60 : 100,
         horizontal: isMobile ? 20 : 40,
@@ -829,7 +813,7 @@ class AboutSection extends StatelessWidget {
           isMobile
               ? Column(
                   children: [
-                    AnimatedContainer(
+                    Obx(() => AnimatedContainer(
                       duration: const Duration(milliseconds: 800),
                       transform: Matrix4.translationValues(
                         controller.scrollOffset.value > 300 ? 0 : -100,
@@ -851,17 +835,17 @@ class AboutSection extends StatelessWidget {
                             ),
                           ],
                         ),
-                        child: const Center(
-                          child: Icon(
-                            Icons.person,
-                            size: 120,
-                            color: Colors.white,
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(20),
+                          child: Image.asset(
+                            'assets/images/profile_pic.jpg',
+                            fit: BoxFit.cover,
                           ),
                         ),
                       ),
-                    ),
+                    )),
                     const SizedBox(height: 30),
-                    AnimatedContainer(
+                    Obx(() => AnimatedContainer(
                       duration: const Duration(milliseconds: 800),
                       transform: Matrix4.translationValues(
                         controller.scrollOffset.value > 300 ? 0 : 100,
@@ -917,7 +901,7 @@ class AboutSection extends StatelessWidget {
                           ),
                         ],
                       ),
-                    ),
+                    )),
                   ],
                 )
               : Row(
@@ -925,7 +909,7 @@ class AboutSection extends StatelessWidget {
                   children: [
                     if (!isMobile)
                       Expanded(
-                        child: AnimatedContainer(
+                        child: Obx(() => AnimatedContainer(
                           duration: const Duration(milliseconds: 800),
                           transform: Matrix4.translationValues(
                             controller.scrollOffset.value > 300 ? 0 : -100,
@@ -955,12 +939,12 @@ class AboutSection extends StatelessWidget {
                               ),
                             ),
                           ),
-                        ),
+                        )),
                       ),
                     if (!isMobile) SizedBox(width: isTablet ? 30 : 60),
                     Expanded(
                       flex: isTablet ? 3 : 2,
-                      child: AnimatedContainer(
+                      child: Obx(() => AnimatedContainer(
                         duration: const Duration(milliseconds: 800),
                         transform: Matrix4.translationValues(
                           controller.scrollOffset.value > 300 ? 0 : 100,
@@ -1012,13 +996,13 @@ class AboutSection extends StatelessWidget {
                             ),
                           ],
                         ),
-                      ),
+                      )),
                     ),
                   ],
                 ),
         ],
       ),
-    ));
+    );
   }
 }
 
@@ -1036,12 +1020,12 @@ class SkillsSection extends StatelessWidget {
     final skills = [
       {'name': 'Flutter', 'level': 0.95, 'color': Colors.blue},
       {'name': 'Dart', 'level': 0.92, 'color': Colors.cyan},
-      {'name': 'Python', 'level': 0.85, 'color': Colors.green},
+      {'name': 'Python', 'level': 0.35, 'color': Colors.green},
       {'name': 'Firebase', 'level': 0.90, 'color': Colors.orange},
       {'name': 'UI/UX Design', 'level': 0.88, 'color': Colors.purple},
     ];
 
-    return Obx(() => Container(
+    return Container(
       padding: EdgeInsets.symmetric(
         vertical: isMobile ? 60 : 100,
         horizontal: isMobile ? 20 : 40,
@@ -1066,9 +1050,10 @@ class SkillsSection extends StatelessWidget {
             itemCount: skills.length,
             itemBuilder: (context, index) {
               final skill = skills[index];
-              return TweenAnimationBuilder<double>(
+              return Obx(() => TweenAnimationBuilder<double>(
                 tween: Tween(begin: 0, end: controller.scrollOffset.value > 800 ? 1 : 0),
                 duration: Duration(milliseconds: 800 + (index * 100)),
+                curve: Curves.easeOutCubic,
                 builder: (context, value, child) {
                   return Transform.scale(
                     scale: value,
@@ -1079,12 +1064,12 @@ class SkillsSection extends StatelessWidget {
                     ),
                   );
                 },
-              );
+              ));
             },
           ),
         ],
       ),
-    ));
+    );
   }
 }
 
@@ -1102,34 +1087,92 @@ class _ProjectsSectionState extends State<ProjectsSection> {
 
   final List<Map<String, dynamic>> projects = [
     {
+      'title': 'MeChat',
+      'description': 'A modern Flutter chat application with real-time messaging and social features.',
+      'tech': ['Flutter', 'Dart', 'Firebase', 'WebRTC'],
+      'color': const Color(0xFF00BCD4),
+      'icon': Icons.chat_bubble,
+      'codeVideo': 'assets/vedios/MeChat_app_code_vedio.mp4',
+      'appVideo': 'assets/vedios/Mechat_vedio.mp4',
+      'longDescription': 'MeChat is a comprehensive messaging application built with Flutter that provides real-time communication features. The app includes modern UI/UX design, secure messaging, media sharing, and cross-platform compatibility. Built with clean architecture and following Flutter best practices.',
+      'features': [
+        'Real-time messaging',
+        'Media sharing (images, videos)',
+        'User authentication',
+        'Cross-platform support',
+        'Modern UI/UX design',
+        'Push notifications',
+        'Message encryption',
+        'Group chat functionality'
+      ],
+      'githubUrl': 'https://github.com/MuhammadImtiaz48/MeChat.git',
+    },
+    {
+      'title': 'Real Estate App',
+      'description': 'A comprehensive real estate application for property listings and management.',
+      'tech': ['Flutter', 'Dart', 'Firebase', 'Maps'],
+      'color': const Color(0xFF4CAF50),
+      'icon': Icons.home,
+      'codeVideo': 'assets/vedios/real_estate_code_vedio.mp4',
+      'appVideo': 'assets/vedios/Realix_real_estate_app_vedio.mp4',
+      'longDescription': 'Real Estate App is a modern property management application built with Flutter. The app provides comprehensive features for property listings, search functionality, user authentication, and property management. Built with clean architecture and following Flutter best practices.',
+      'features': [
+        'Property listings & search',
+        'User authentication',
+        'Property details & images',
+        'Location-based search',
+        'Favorites & bookmarks',
+        'Contact property agents',
+        'Property filtering',
+        'Cross-platform support'
+      ],
+      'githubUrl': 'https://github.com/MuhammadImtiaz48/real_estate.git',
+    },
+    {
       'title': 'HealthTrack Pro',
       'description': 'A comprehensive health monitoring mobile app with real-time data sync.',
-      'tech': ['Flutter', 'Firebase', 'Charts'],
-      'color': const Color(0xFF00BCD4),
-      'icon': Icons.health_and_safety,
-    },
-    {
-      'title': 'E-Commerce Platform',
-      'description': 'Full-featured online shopping platform with payment integration.',
-      'tech': ['Flutter Web', 'Stripe', 'Node.js'],
+      'tech': ['Flutter', 'Firebase', 'Charts', 'Sensors'],
       'color': const Color(0xFFFF5722),
-      'icon': Icons.shopping_cart,
-    },
-    {
-      'title': 'Social Connect',
-      'description': 'Social media app with real-time messaging and stories feature.',
-      'tech': ['Flutter', 'WebRTC', 'Socket.io'],
-      'color': const Color(0xFF9C27B0),
-      'icon': Icons.people,
+      'icon': Icons.health_and_safety,
+      'codeVideo': 'assets/vedios/INPROG.mp4',
+      'appVideo': 'assets/vedios/INPROG.mp4',
+      'longDescription': 'HealthTrack Pro is a comprehensive health monitoring application that allows users to track their vital signs, medication schedules, and fitness activities. The app features real-time data synchronization, customizable dashboards, and integration with wearable devices.',
+      'features': [
+        'Real-time health monitoring',
+        'Medication reminders',
+        'Fitness tracking',
+        'Data visualization',
+        'Wearable device integration'
+      ],
     },
     {
       'title': 'Task Manager',
       'description': 'Project management tool with team collaboration features.',
-      'tech': ['Flutter', 'GraphQL', 'PostgreSQL'],
-      'color': const Color(0xFF4CAF50),
+      'tech': ['Flutter', 'GraphQL', 'PostgreSQL', 'WebSocket'],
+      'color': const Color(0xFF9C27B0),
       'icon': Icons.task_alt,
+      'codeVideo':  'assets/vedios/INPROG.mp4',
+      'appVideo':  'assets/vedios/INPROG.mp4',
+      'longDescription': 'A comprehensive project management tool designed for teams to collaborate effectively. Features include task assignment, progress tracking, file sharing, and team communication.',
+      'features': [
+        'Task assignment & tracking',
+        'Team collaboration',
+        'File sharing',
+        'Progress monitoring',
+        'Team communication'
+      ],
     },
   ];
+
+  void _showProjectDetail(BuildContext context, Map<String, dynamic> project) {
+    showDialog(
+      context: context,
+      barrierDismissible: true,
+      builder: (BuildContext context) {
+        return ProjectDetailModal(project: project);
+      },
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -1137,7 +1180,7 @@ class _ProjectsSectionState extends State<ProjectsSection> {
     final isMobile = screenWidth < 600;
     final isTablet = screenWidth >= 600 && screenWidth < 1200;
 
-    return Obx(() => Container(
+    return Container(
       padding: EdgeInsets.symmetric(
         vertical: isMobile ? 60 : 100,
         horizontal: isMobile ? 20 : 40,
@@ -1158,14 +1201,18 @@ class _ProjectsSectionState extends State<ProjectsSection> {
             itemCount: projects.length,
             itemBuilder: (context, index) {
               return MouseRegion(
+                cursor: SystemMouseCursors.click,
                 onEnter: (_) => setState(() => _hoveredIndex = index),
                 onExit: (_) => setState(() => _hoveredIndex = -1),
-                child: TweenAnimationBuilder<double>(
+                child: GestureDetector(
+                  onTap: () => _showProjectDetail(context, projects[index]),
+                  child: Obx(() => TweenAnimationBuilder<double>(
                   tween: Tween(
                     begin: 0,
                     end: controller.scrollOffset.value > 1200 ? 1 : 0,
                   ),
                   duration: Duration(milliseconds: 600 + (index * 100)),
+                    curve: Curves.easeOutCubic,
                   builder: (context, value, child) {
                     return Transform(
                       transform: Matrix4.identity()
@@ -1175,6 +1222,7 @@ class _ProjectsSectionState extends State<ProjectsSection> {
                       alignment: Alignment.center,
                       child: AnimatedContainer(
                         duration: const Duration(milliseconds: 300),
+                          curve: Curves.easeOutCubic,
                         transform: Matrix4.identity()
                           ..translate(
                             0.0,
@@ -1207,13 +1255,14 @@ class _ProjectsSectionState extends State<ProjectsSection> {
                       ),
                     );
                   },
+                  )),
                 ),
               );
             },
           ),
         ],
       ),
-    ));
+    );
   }
 }
 
@@ -1249,7 +1298,7 @@ class ExperienceSection extends StatelessWidget {
       },
     ];
 
-    return Obx(() => Container(
+    return Container(
       padding: EdgeInsets.symmetric(
         vertical: isMobile ? 60 : 100,
         horizontal: isMobile ? 20 : 40,
@@ -1263,7 +1312,7 @@ class ExperienceSection extends StatelessWidget {
             final exp = entry.value;
             final isLeft = index % 2 == 0;
             
-            return TweenAnimationBuilder<double>(
+            return Obx(() => TweenAnimationBuilder<double>(
               tween: Tween(
                 begin: 0,
                 end: controller.scrollOffset.value > 1800 + (index * 100) ? 1 : 0,
@@ -1399,17 +1448,66 @@ class ExperienceSection extends StatelessWidget {
                   ),
                 );
               },
-            );
+            ));
           }),
         ],
       ),
-    ));
+    );
   }
 }
 
 // Contact Section
-class ContactSection extends StatelessWidget {
+class ContactSection extends StatefulWidget {
   const ContactSection({super.key});
+
+  @override
+  State<ContactSection> createState() => _ContactSectionState();
+}
+
+class _ContactSectionState extends State<ContactSection> {
+  final TextEditingController _nameController = TextEditingController();
+  final TextEditingController _emailController = TextEditingController();
+  final TextEditingController _subjectController = TextEditingController();
+  final TextEditingController _messageController = TextEditingController();
+
+  static const String _ownerEmail = 'cose101048@gmail.com';
+  static const String _ownerPhone = '+923410333820';
+
+  Future<void> _sendEmail() async {
+    final subject = Uri.encodeComponent(_subjectController.text.isEmpty ? 'Portfolio Contact' : _subjectController.text);
+    final name = _nameController.text.trim();
+    final from = _emailController.text.trim();
+    final bodyText = _messageController.text.trim();
+    final body = Uri.encodeComponent('Name: $name\nFrom: $from\n\n$bodyText');
+    final uri = Uri.parse('mailto:$_ownerEmail?subject=$subject&body=$body');
+    if (await canLaunchUrl(uri)) {
+      await launchUrl(uri);
+    }
+  }
+
+  Future<void> _openWhatsApp() async {
+    // WhatsApp deep link; try wa.me first, then whatsapp:// as fallback
+    final message = Uri.encodeComponent('Hello! I am contacting you from your portfolio.');
+    final clean = _ownerPhone.replaceAll(RegExp('[^0-9+]'), '');
+    final waUrl = Uri.parse('https://wa.me/$clean?text=$message');
+    if (await canLaunchUrl(waUrl)) {
+      await launchUrl(waUrl, mode: LaunchMode.externalApplication);
+      return;
+    }
+    final waScheme = Uri.parse('whatsapp://send?phone=$clean&text=$message');
+    if (await canLaunchUrl(waScheme)) {
+      await launchUrl(waScheme, mode: LaunchMode.externalApplication);
+    }
+  }
+
+  @override
+  void dispose() {
+    _nameController.dispose();
+    _emailController.dispose();
+    _subjectController.dispose();
+    _messageController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -1445,6 +1543,7 @@ class ContactSection extends StatelessWidget {
                     children: [
                       Expanded(
                         child: TextField(
+                          controller: _nameController,
                           style: const TextStyle(color: Colors.white),
                           decoration: InputDecoration(
                             labelText: 'Your Name',
@@ -1463,6 +1562,7 @@ class ContactSection extends StatelessWidget {
                            SizedBox(width: 20),
                         Expanded(
                           child: TextField(
+                            controller: _emailController,
                             style: const TextStyle(color: Colors.white),
                             decoration: InputDecoration(
                               labelText: 'Your Email',
@@ -1484,6 +1584,7 @@ class ContactSection extends StatelessWidget {
                   Column(
                     children: [
                       TextField(
+                        controller: _nameController,
                         style: const TextStyle(color: Colors.white),
                         decoration: InputDecoration(
                           labelText: 'Your Name',
@@ -1500,6 +1601,7 @@ class ContactSection extends StatelessWidget {
                       ),
                       const SizedBox(height: 20),
                       TextField(
+                        controller: _emailController,
                         style: const TextStyle(color: Colors.white),
                         decoration: InputDecoration(
                           labelText: 'Your Email',
@@ -1518,6 +1620,7 @@ class ContactSection extends StatelessWidget {
                   ),
                 const SizedBox(height: 20),
                 TextField(
+                  controller: _subjectController,
                   style: const TextStyle(color: Colors.white),
                   decoration: InputDecoration(
                     labelText: 'Subject',
@@ -1534,6 +1637,7 @@ class ContactSection extends StatelessWidget {
                 ),
                 const SizedBox(height: 20),
                 TextField(
+                  controller: _messageController,
                   style: const TextStyle(color: Colors.white),
                   maxLines: 5,
                   decoration: InputDecoration(
@@ -1553,7 +1657,7 @@ class ContactSection extends StatelessWidget {
                 const SizedBox(height: 40),
                 GlowingButton(
                   text: 'Send Message',
-                  onPressed: () {},
+                  onPressed: _sendEmail,
                   color: const Color(0xFF6C63FF),
                 ),
                 const SizedBox(height: 40),
@@ -1562,8 +1666,8 @@ class ContactSection extends StatelessWidget {
                   runSpacing: isMobile ? 10 : 20,
                   alignment: WrapAlignment.center,
                   children: [
-                    SocialButton(icon: Icons.email, onPressed: () {}),
-                    SocialButton(icon: Icons.phone, onPressed: () {}),
+                    SocialButton(icon: Icons.email, onPressed: _sendEmail),
+                    SocialButton(icon: Icons.phone, onPressed: _openWhatsApp),
                     SocialButton(icon: Icons.location_on, onPressed: () {}),
                     SocialButton(icon: Icons.link, onPressed: () {}),
                   ],
@@ -1848,7 +1952,9 @@ class ProjectCard extends StatelessWidget {
     final screenWidth = MediaQuery.of(context).size.width;
     final isMobile = screenWidth < 600;
 
-    return Padding(
+    return Stack(
+      children: [
+        Padding(
       padding: EdgeInsets.all(isMobile ? 15 : 30),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
@@ -1906,6 +2012,58 @@ class ProjectCard extends StatelessWidget {
           ),
         ],
       ),
+        ),
+        // Play button overlay
+        if (isHovered)
+          Positioned(
+            top: 20,
+            right: 20,
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 200),
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                color: Colors.white.withOpacity(0.9),
+                borderRadius: BorderRadius.circular(20),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withOpacity(0.2),
+                    blurRadius: 10,
+                    offset: const Offset(0, 5),
+                  ),
+                ],
+              ),
+              child: Icon(
+                Icons.play_arrow,
+                color: project['color'] as Color,
+                size: isMobile ? 20 : 24,
+              ),
+            ),
+          ),
+        // Click indicator
+        Positioned(
+          bottom: 20,
+          right: 20,
+          child: AnimatedOpacity(
+            opacity: isHovered ? 1.0 : 0.0,
+            duration: const Duration(milliseconds: 200),
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+              decoration: BoxDecoration(
+                color: Colors.black.withOpacity(0.7),
+                borderRadius: BorderRadius.circular(15),
+              ),
+              child: Text(
+                'Click to view',
+                style: TextStyle(
+                  fontSize: isMobile ? 10 : 12,
+                  color: Colors.white,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
     );
   }
 }
@@ -1986,6 +2144,686 @@ class MobileMenuOverlay extends StatelessWidget {
             );
           }).toList(),
         ),
+      ),
+    );
+  }
+}
+
+// Project Detail Modal
+class ProjectDetailModal extends StatefulWidget {
+  final Map<String, dynamic> project;
+
+  const ProjectDetailModal({
+    super.key,
+    required this.project,
+  });
+
+  @override
+  _ProjectDetailModalState createState() => _ProjectDetailModalState();
+}
+
+class _ProjectDetailModalState extends State<ProjectDetailModal>
+    with SingleTickerProviderStateMixin {
+  late AnimationController _animationController;
+  late Animation<double> _fadeAnimation;
+  late Animation<Offset> _slideAnimation;
+  int _selectedTabIndex = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _animationController = AnimationController(
+      duration: const Duration(milliseconds: 300),
+      vsync: this,
+    );
+    _fadeAnimation = Tween<double>(
+      begin: 0.0,
+      end: 1.0,
+    ).animate(CurvedAnimation(
+      parent: _animationController,
+      curve: Curves.easeInOut,
+    ));
+    _slideAnimation = Tween<Offset>(
+      begin: const Offset(0, 0.3),
+      end: Offset.zero,
+    ).animate(CurvedAnimation(
+      parent: _animationController,
+      curve: Curves.easeOutCubic,
+    ));
+    _animationController.forward();
+  }
+
+  @override
+  void dispose() {
+    _animationController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final screenWidth = MediaQuery.of(context).size.width;
+    final isMobile = screenWidth < 600;
+    final isTablet = screenWidth >= 600 && screenWidth < 1200;
+
+    return FadeTransition(
+      opacity: _fadeAnimation,
+      child: SlideTransition(
+        position: _slideAnimation,
+        child: Dialog(
+          backgroundColor: Colors.transparent,
+          insetPadding: EdgeInsets.symmetric(
+            horizontal: isMobile ? 20 : 40,
+            vertical: isMobile ? 40 : 60,
+          ),
+          child: Container(
+            constraints: BoxConstraints(
+              maxWidth: isTablet ? 800 : 1000,
+              maxHeight: MediaQuery.of(context).size.height * 0.9,
+            ),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(20),
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [
+                  const Color(0xFF1E2451),
+                  const Color(0xFF0A0E27),
+                ],
+              ),
+              border: Border.all(
+                color: (widget.project['color'] as Color).withOpacity(0.3),
+                width: 2,
+              ),
+            ),
+            child: Column(
+              children: [
+                // Header
+                Container(
+                  padding: const EdgeInsets.all(20),
+                  decoration: BoxDecoration(
+                    borderRadius: const BorderRadius.only(
+                      topLeft: Radius.circular(18),
+                      topRight: Radius.circular(18),
+                    ),
+                    gradient: LinearGradient(
+                      colors: [
+                        widget.project['color'] as Color,
+                        (widget.project['color'] as Color).withOpacity(0.7),
+                      ],
+                    ),
+                  ),
+                  child: Row(
+                    children: [
+                      Icon(
+                        widget.project['icon'] as IconData,
+                        color: Colors.white,
+                        size: isMobile ? 30 : 40,
+                      ),
+                      const SizedBox(width: 15),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              widget.project['title'] as String,
+                              style: TextStyle(
+                                fontSize: isMobile ? 20 : 24,
+                                fontWeight: FontWeight.bold,
+                                color: Colors.white,
+                              ),
+                            ),
+                            const SizedBox(height: 5),
+                            Text(
+                              widget.project['description'] as String,
+                              style: TextStyle(
+                                fontSize: isMobile ? 12 : 14,
+                                color: Colors.white70,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      // GitHub link button
+                      if (widget.project.containsKey('githubUrl'))
+                        Container(
+                          margin: const EdgeInsets.only(right: 10),
+                          child: IconButton(
+                            onPressed: () {
+                              // In a real app, you would launch the URL
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                  content: Text('Opening GitHub: ${widget.project['githubUrl']}'),
+                                  backgroundColor: widget.project['color'] as Color,
+                                ),
+                              );
+                            },
+                            icon: const Icon(Icons.link, color: Colors.white),
+                            tooltip: 'View on GitHub',
+                          ),
+                        ),
+                      IconButton(
+                        onPressed: () => Navigator.of(context).pop(),
+                        icon: const Icon(Icons.close, color: Colors.white),
+                      ),
+                    ],
+                  ),
+                ),
+                
+                // Tab Bar
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+                  child: Row(
+                    children: [
+                      _buildTabButton('Overview', 0, isMobile),
+                      const SizedBox(width: 10),
+                      _buildTabButton('Code Video', 1, isMobile),
+                      const SizedBox(width: 10),
+                      _buildTabButton('App Demo', 2, isMobile),
+                    ],
+                  ),
+                ),
+                
+                // Content
+                Expanded(
+                  child: Container(
+                    padding: const EdgeInsets.all(20),
+                    child: AnimatedSwitcher(
+                      duration: const Duration(milliseconds: 300),
+                      switchInCurve: Curves.easeOutCubic,
+                      switchOutCurve: Curves.easeOutCubic,
+                      transitionBuilder: (child, animation) {
+                        final offsetAnimation = Tween<Offset>(
+                          begin: const Offset(0, 0.03),
+                          end: Offset.zero,
+                        ).animate(animation);
+                        return FadeTransition(
+                          opacity: animation,
+                          child: SlideTransition(position: offsetAnimation, child: child),
+                        );
+                      },
+                      child: KeyedSubtree(
+                        key: ValueKey<int>(_selectedTabIndex),
+                        child: _buildTabContent(isMobile, isTablet),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildTabButton(String title, int index, bool isMobile) {
+    final isSelected = _selectedTabIndex == index;
+    return GestureDetector(
+      onTap: () => setState(() => _selectedTabIndex = index),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 200),
+        padding: EdgeInsets.symmetric(
+          horizontal: isMobile ? 12 : 16,
+          vertical: isMobile ? 8 : 10,
+        ),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(20),
+          color: isSelected
+              ? (widget.project['color'] as Color).withOpacity(0.2)
+              : Colors.transparent,
+          border: Border.all(
+            color: isSelected
+                ? widget.project['color'] as Color
+                : Colors.white24,
+            width: 1,
+          ),
+        ),
+        child: Text(
+          title,
+          style: TextStyle(
+            color: isSelected
+                ? widget.project['color'] as Color
+                : Colors.white70,
+            fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+            fontSize: isMobile ? 12 : 14,
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildTabContent(bool isMobile, bool isTablet) {
+    switch (_selectedTabIndex) {
+      case 0:
+        return _buildOverviewTab(isMobile, isTablet);
+      case 1:
+        return _buildVideoTab(widget.project['codeVideo'] as String, 'Code Walkthrough', isMobile);
+      case 2:
+        return _buildVideoTab(widget.project['appVideo'] as String, 'App Demo', isMobile);
+      default:
+        return _buildOverviewTab(isMobile, isTablet);
+    }
+  }
+
+  Widget _buildOverviewTab(bool isMobile, bool isTablet) {
+    return SingleChildScrollView(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Project Description',
+            style: TextStyle(
+              fontSize: isMobile ? 18 : 20,
+              fontWeight: FontWeight.bold,
+              color: Colors.white,
+            ),
+          ),
+          const SizedBox(height: 10),
+          Text(
+            widget.project['longDescription'] as String,
+            style: TextStyle(
+              fontSize: isMobile ? 14 : 16,
+              color: Colors.white70,
+              height: 1.6,
+            ),
+          ),
+          const SizedBox(height: 20),
+          Text(
+            'Key Features',
+            style: TextStyle(
+              fontSize: isMobile ? 18 : 20,
+              fontWeight: FontWeight.bold,
+              color: Colors.white,
+            ),
+          ),
+          const SizedBox(height: 10),
+          ...(widget.project['features'] as List<String>).map((feature) {
+            return Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Icon(
+                    Icons.check_circle,
+                    color: widget.project['color'] as Color,
+                    size: isMobile ? 16 : 18,
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      feature,
+                      style: TextStyle(
+                        fontSize: isMobile ? 14 : 16,
+                        color: Colors.white70,
+                        height: 1.4,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            );
+          }).toList(),
+          const SizedBox(height: 20),
+          Text(
+            'Technologies Used',
+            style: TextStyle(
+              fontSize: isMobile ? 18 : 20,
+              fontWeight: FontWeight.bold,
+              color: Colors.white,
+            ),
+          ),
+          const SizedBox(height: 10),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: (widget.project['tech'] as List<String>).map((tech) {
+              return Container(
+                padding: EdgeInsets.symmetric(
+                  horizontal: isMobile ? 12 : 16,
+                  vertical: isMobile ? 6 : 8,
+                ),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(20),
+                  color: (widget.project['color'] as Color).withOpacity(0.2),
+                  border: Border.all(
+                    color: (widget.project['color'] as Color).withOpacity(0.5),
+                  ),
+                ),
+                child: Text(
+                  tech,
+                  style: TextStyle(
+                    fontSize: isMobile ? 12 : 14,
+                    color: widget.project['color'] as Color,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              );
+            }).toList(),
+          ),
+          // GitHub link button
+          if (widget.project.containsKey('githubUrl')) ...[
+            const SizedBox(height: 30),
+            Center(
+              child: ElevatedButton.icon(
+                onPressed: () {
+                  // In a real app, you would launch the URL
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text('Opening GitHub: ${widget.project['githubUrl']}'),
+                      backgroundColor: widget.project['color'] as Color,
+                    ),
+                  );
+                },
+                icon: const Icon(Icons.link),
+                label: const Text('View on GitHub'),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: widget.project['color'] as Color,
+                  foregroundColor: Colors.white,
+                  padding: EdgeInsets.symmetric(
+                    horizontal: isMobile ? 20 : 30,
+                    vertical: isMobile ? 12 : 15,
+                  ),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(25),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _buildVideoTab(String videoUrl, String title, bool isMobile) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          title,
+          style: TextStyle(
+            fontSize: isMobile ? 18 : 20,
+            fontWeight: FontWeight.bold,
+            color: Colors.white,
+          ),
+        ),
+        const SizedBox(height: 15),
+        Expanded(
+          child: Container(
+            width: double.infinity,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(15),
+              border: Border.all(
+                color: (widget.project['color'] as Color).withOpacity(0.3),
+              ),
+            ),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(15),
+              child: _buildVideoPlayer(videoUrl, isMobile),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildVideoPlayer(String videoUrl, bool isMobile) {
+    return ProjectVideoPlayer(videoUrl: videoUrl, accent: widget.project['color'] as Color);
+  }
+}
+
+class ProjectVideoPlayer extends StatefulWidget {
+  final String videoUrl;
+  final Color accent;
+  const ProjectVideoPlayer({super.key, required this.videoUrl, required this.accent});
+
+  @override
+  State<ProjectVideoPlayer> createState() => _ProjectVideoPlayerState();
+}
+
+class _ProjectVideoPlayerState extends State<ProjectVideoPlayer> {
+  VideoPlayerController? _controller;
+  bool _isInitialized = false;
+  bool _isFullscreen = false;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.videoUrl.startsWith('http')) {
+      _controller = VideoPlayerController.networkUrl(Uri.parse(widget.videoUrl));
+    } else {
+      _controller = VideoPlayerController.asset(widget.videoUrl);
+    }
+    _controller!..initialize().then((_) {
+      if (!mounted) return;
+      setState(() => _isInitialized = true);
+      _controller?.setLooping(true);
+    });
+  }
+
+  @override
+  void dispose() {
+    _controller?.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (!_isInitialized) {
+      return const Center(child: CircularProgressIndicator());
+    }
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        Center(
+          child: AspectRatio(
+            aspectRatio: (_controller!.value.isInitialized && _controller!.value.aspectRatio > 0)
+                ? _controller!.value.aspectRatio
+                : 16 / 9,
+            child: VideoPlayer(_controller!),
+          ),
+        ),
+        Align(
+          alignment: Alignment.bottomCenter,
+          child: Padding(
+            padding: const EdgeInsets.all(12),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                ElevatedButton.icon(
+                  onPressed: () {
+                    if (_controller!.value.isPlaying) {
+                      _controller!.pause();
+                    } else {
+                      _controller!.play();
+                    }
+                    setState(() {});
+                  },
+                  icon: Icon(_controller!.value.isPlaying ? Icons.pause : Icons.play_arrow),
+                  label: Text(_controller!.value.isPlaying ? 'Pause' : 'Play'),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: widget.accent,
+                    foregroundColor: Colors.white,
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                ElevatedButton.icon(
+                  onPressed: () {
+                    _controller?.seekTo(Duration.zero);
+                    _controller?.play();
+                    setState(() {});
+                  },
+                  icon: const Icon(Icons.refresh),
+                  label: const Text('Restart'),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: widget.accent.withOpacity(0.85),
+                    foregroundColor: Colors.white,
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                ElevatedButton.icon(
+                  onPressed: () async {
+                    if (_controller == null) return;
+                    final wasPlaying = _controller!.value.isPlaying;
+                    await Navigator.of(context).push(
+                      PageRouteBuilder(
+                        opaque: false,
+                        pageBuilder: (_, __, ___) => _FullscreenVideoPage(
+                          controller: _controller!,
+                          accent: widget.accent,
+                        ),
+                      ),
+                    );
+                    if (wasPlaying) {
+                      _controller!.play();
+                    }
+                    setState(() {});
+                  },
+                  icon: const Icon(Icons.fullscreen),
+                  label: const Text('Fullscreen'),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: widget.accent.withOpacity(0.85),
+                    foregroundColor: Colors.white,
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        )
+      ],
+    );
+  }
+}
+
+class _FullscreenVideoPage extends StatefulWidget {
+  final VideoPlayerController controller;
+  final Color accent;
+  const _FullscreenVideoPage({required this.controller, required this.accent});
+
+  @override
+  State<_FullscreenVideoPage> createState() => _FullscreenVideoPageState();
+}
+
+class _FullscreenVideoPageState extends State<_FullscreenVideoPage> {
+  @override
+  void initState() {
+    super.initState();
+    SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
+    SystemChrome.setPreferredOrientations([
+      DeviceOrientation.landscapeLeft,
+      DeviceOrientation.landscapeRight,
+    ]);
+  }
+
+  @override
+  void dispose() {
+    SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
+    SystemChrome.setPreferredOrientations([
+      DeviceOrientation.portraitUp,
+      DeviceOrientation.portraitDown,
+    ]);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: Colors.black,
+      body: Stack(
+        children: [
+          Center(
+            child: AspectRatio(
+              aspectRatio: (widget.controller.value.isInitialized && widget.controller.value.aspectRatio > 0)
+                  ? widget.controller.value.aspectRatio
+                  : 16 / 9,
+              child: VideoPlayer(widget.controller),
+            ),
+          ),
+          Positioned(
+            top: 20,
+            right: 20,
+            child: IconButton(
+              icon: const Icon(Icons.close, color: Colors.white),
+              onPressed: () => Navigator.of(context).pop(),
+            ),
+          ),
+          Positioned(
+            bottom: 24,
+            left: 24,
+            right: 24,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                ElevatedButton.icon(
+                  onPressed: () {
+                    if (widget.controller.value.isPlaying) {
+                      widget.controller.pause();
+                    } else {
+                      widget.controller.play();
+                    }
+                    setState(() {});
+                  },
+                  icon: Icon(widget.controller.value.isPlaying ? Icons.pause : Icons.play_arrow),
+                  label: Text(widget.controller.value.isPlaying ? 'Pause' : 'Play'),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: widget.accent,
+                    foregroundColor: Colors.white,
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
+                  ),
+                ),
+              ],
+            ),
+          )
+        ],
+      ),
+    );
+  }
+}
+
+class ProfileVideoAvatar extends StatefulWidget {
+  final String videoUrl;
+  const ProfileVideoAvatar({super.key, required this.videoUrl});
+
+  @override
+  State<ProfileVideoAvatar> createState() => _ProfileVideoAvatarState();
+}
+
+class _ProfileVideoAvatarState extends State<ProfileVideoAvatar> {
+  VideoPlayerController? _controller;
+  bool _isReady = false;
+
+  @override
+  void initState() {
+    super.initState();
+    // Use asset for local, or network for hosted video
+    _controller = VideoPlayerController.asset(widget.videoUrl)
+      ..initialize().then((_) {
+        if (!mounted) return;
+        _controller!..setLooping(true)..setVolume(0.0)..play();
+        setState(() => _isReady = true);
+      });
+  }
+
+  @override
+  void dispose() {
+    _controller?.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (!_isReady) {
+      return const ColoredBox(color: Color(0xFF0A0E27));
+    }
+    return FittedBox(
+      fit: BoxFit.cover,
+      child: SizedBox(
+        width: _controller!.value.size.width,
+        height: _controller!.value.size.height,
+        child: VideoPlayer(_controller!),
       ),
     );
   }
